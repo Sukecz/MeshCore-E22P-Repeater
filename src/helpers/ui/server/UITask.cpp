@@ -29,7 +29,7 @@ static const uint8_t meshcore_logo [] PROGMEM = {
     0xe3, 0xe3, 0x8f, 0xff, 0x1f, 0xfc, 0x3c, 0x0e, 0x1f, 0xf8, 0xff, 0xf8, 0x70, 0x3c, 0x7f, 0xf8, 
 };
 
-void UITask::begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version) {
+void UITask::begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version, const char* role_lbl) {
   _prevBtnState = HIGH;
   _auto_off = millis() + AUTO_OFF_MILLIS;
   _started_at = millis();
@@ -44,16 +44,18 @@ void UITask::begin(NodePrefs* node_prefs, const char* build_date, const char* fi
   // e.g: v1.2.3-abcdef -> v1.2.3
   char *version = strdup(firmware_version);
   char *dash = strchr(version, '-');
-  if(dash){
+  if (dash){
     *dash = 0;
   }
 
   // v1.2.3 (1 Jan 2025)
   snprintf(_version_info, sizeof(_version_info), "%s (%s)", version, build_date);
   free(version);
+
+  _role_label = role_lbl;
 }
 
-void UITask::renderCurrScreen() {
+long UITask::renderCurrScreen() {
   char tmp[80];
   if (millis() < _started_at + BOOT_SCREEN_MILLIS) { // boot screen
     // meshcore logo
@@ -72,8 +74,7 @@ void UITask::renderCurrScreen() {
     _display->drawTextCentered(_display->width() / 2, 35, _version_info);
 
     // node type
-    const char* node_type = "< Repeater >";
-    _display->drawTextCentered(_display->width() / 2, 48, node_type);
+    _display->drawTextCentered(_display->width() / 2, 48, _role_label);
   } else if (_powering_off_at > 0) {
     // meshcore logo
     _display->setColor(UIColor::corp_blue);
@@ -107,6 +108,7 @@ void UITask::renderCurrScreen() {
     sprintf(tmp, "BW: %03.2f CR: %d", _node_prefs->bw, _node_prefs->cr);
     _display->print(tmp);
   }
+  return 1000;   // 1 sec interval
 }
 
 void UITask::loop() {
@@ -126,18 +128,7 @@ void UITask::loop() {
   }
 #endif
 
-  if (_display->isOn()) {
-    if (millis() >= _next_refresh) {
-      _display->startFrame();
-      renderCurrScreen();
-      _display->endFrame();
-
-      _next_refresh = millis() + 1000;   // refresh every second
-    }
-    if (millis() > _auto_off) {
-      _display->turnOff();
-    }
-  }
+  BaseUITask::loop();
 
   if (_powering_off_at > 0) { // power off timer armed
 #if defined(LED_PIN) && defined(LED_STATE_ON)

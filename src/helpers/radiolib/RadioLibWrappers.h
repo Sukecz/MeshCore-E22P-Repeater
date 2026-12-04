@@ -35,11 +35,13 @@ protected:
   void startRecv();
   float packetScoreInt(float snr, int sf, int packet_len);
   virtual bool isReceivingPacket() =0;
+  virtual bool lastRxHadCRC() { return true; }
   virtual void doResetAGC();
 
 public:
-  RadioLibWrapper(PhysicalLayer& radio, mesh::MainBoard& board) : _radio(&radio), _board(&board), _preamble_sf(0) {
-    n_recv = n_sent = 0;
+  RadioLibWrapper(PhysicalLayer& radio, mesh::MainBoard& board)
+    : _radio(&radio), _board(&board), _preamble_sf(0) {
+    n_recv = n_sent = n_recv_errors = 0;
     _last_tx_power_status = RADIOLIB_ERR_NONE;
     _last_tx_power_request_dbm = 0;
     _last_tx_power_applied_dbm = 0;
@@ -110,6 +112,7 @@ public:
 
   float packetScore(float snr, int packet_len) override { return packetScoreInt(snr, 10, packet_len); }  // assume sf=10
 
+  virtual bool supportsRxBoostedGain() const { return false; }
   virtual bool setRxBoostedGainMode(bool) { return false; }
   virtual bool getRxBoostedGainMode() const { return false; }
 

@@ -5,7 +5,7 @@ MeshCore repeater firmware for the **Seeed Studio XIAO ESP32S3** and the
 module.
 
 This is a standalone, single-target firmware project based on MeshCore repeater
-v1.18.0. It supports only the XIAO ESP32S3 + E22P-868M30S combination and adds
+v1.19.0. It supports the XIAO ESP32S3 + E22P-868M30S combination and adds
 radio diagnostics, optional home Wi-Fi and protected LAN OTA.
 
 ## Highlights
@@ -31,9 +31,8 @@ RF environment. Use `radio diag`, `queue` and `tx sched` to check
 RX/TX completion, queue drainage and radio start failures.
 
 The upstream FAQ suggests a four-second reset as a generic SX1262 deafness
-workaround. That advice predates v1.18.0; the new release fixes interval
-validation, while upstream still defaults to zero. For this E22P build, field
-tests support keeping periodic resets disabled.
+workaround. Upstream v1.18.0 fixed interval validation and kept the default at
+zero. For this E22P build, field tests support keeping periodic resets disabled.
 
 Upgrading preserves the saved configuration. If you used an older release with
 periodic resets enabled, set `agc.reset.interval` to `0` after upgrading:
@@ -50,6 +49,8 @@ set agc.reset.interval 0
 
 - RX errors below 30% alone do not change `good` to a warning.
 - RX errors at or above 30% produce `warn`, never `bad` by themselves.
+- The SX1262 wrapper rejects received LoRa frames without a payload CRC and
+  includes those rejections in the receive error count.
 - At least 50% flood duplicates or 8 queued outbound packets produce `warn`.
 - Disabled forwarding or at least 16 queued outbound packets produce `bad`.
 
@@ -187,6 +188,6 @@ with local regulations.
 
 ## Credits and license
 
-Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) repeater v1.18.0.
+Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) repeater v1.19.0.
 The source remains available under the MIT license in [license.txt](license.txt).
 This project is not an official Ebyte or MeshCore product.

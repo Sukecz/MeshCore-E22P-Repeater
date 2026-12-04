@@ -1,7 +1,7 @@
 # Upstream notice
 
-This repository contains source derived from MeshCore repeater v1.18.0
-(`d95fd9199b19af185ee62a55f08d73bb20958931`).
+This repository contains source derived from MeshCore repeater v1.19.0
+(`a2921870ce519bc05db29e1a8aa6d717ba19624c`).
 
 Upstream project: https://github.com/meshcore-dev/MeshCore
 

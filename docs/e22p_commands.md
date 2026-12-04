@@ -68,6 +68,7 @@ Use `help` or `help 1` through `help 6` for compact on-device command pages.
 
 - RX errors below 30% alone do not change `good` to a warning.
 - RX errors at or above 30% produce `warn`, never `bad` by themselves.
+- Received LoRa frames without a payload CRC count as receive errors.
 - At least 50% flood duplicates or 8 queued outbound packets produce `warn`.
 - Disabled forwarding or at least 16 queued outbound packets produce `bad`.
 
